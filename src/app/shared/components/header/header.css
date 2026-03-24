@@ -1,0 +1,9 @@
+.top-header {
+  background: #f5a623;
+  padding: 18px 28px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e2a3a;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}

@@ -1,0 +1,15 @@
+<nav class="breadcrumb-nav" aria-label="Breadcrumb">
+  <ol class="breadcrumb-list">
+    <ng-container *ngFor="let crumb of crumbs; let last = last">
+      <li class="breadcrumb-item">
+        <a *ngIf="crumb.route && !last" [routerLink]="crumb.route" class="crumb-link">
+          {{ crumb.label }}
+        </a>
+        <span *ngIf="!crumb.route || last" class="crumb-current" [attr.aria-current]="last ? 'page' : null">
+          {{ crumb.label }}
+        </span>
+      </li>
+      <li *ngIf="!last" class="breadcrumb-separator" aria-hidden="true">›</li>
+    </ng-container>
+  </ol>
+</nav>

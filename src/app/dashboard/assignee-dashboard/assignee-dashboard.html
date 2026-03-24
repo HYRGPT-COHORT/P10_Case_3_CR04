@@ -1,0 +1,188 @@
+﻿<div class="dashboard-shell">
+
+  <!-- SIDEBAR -->
+  <app-sidebar
+    [user]="loggedInUser"
+    [navItems]="navItems"
+    (logoutClick)="logout()"
+  >
+    <div class="sidebar-stats">
+      <div class="stat-box">
+        <div class="stat-num">{{ allIssues.length }}</div>
+        <div class="stat-label">Issues<br>Assigned</div>
+      </div>
+    </div>
+  </app-sidebar>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="search-wrap">
+        <input class="search-bar" type="text" [(ngModel)]="searchTerm"
+               (ngModelChange)="onSearchChange()"
+               placeholder="Search issue by summary or description" />
+        <span class="search-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#9ca3af" viewBox="0 0 16 16">
+            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.415l-3.868-3.833zm-5.242 1.156a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/>
+          </svg>
+        </span>
+      </div>
+      <div class="top-title">Issue Tracking System</div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-area">
+
+      <h3 class="section-heading">MY DASHBOARD</h3>
+
+      <!-- FILTERS -->
+      <div class="filters-row">
+
+        <!-- NEW: Project dropdown -->
+        <div class="filter-item">
+          <label>Filter by Project</label>
+          <select [(ngModel)]="selectedProjectId" (ngModelChange)="onProjectChange()">
+            <option value="">All Projects</option>
+            <option *ngFor="let p of assigneeProjects" [value]="p.projectId">{{ p.projectName }}</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Filter by Priority</label>
+          <select [(ngModel)]="selectedPriority" (ngModelChange)="onPriorityFilter()">
+            <option value="">All</option>
+            <option *ngFor="let pr of priorities" [value]="pr">{{ pr }}</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div *ngIf="loading" class="loading-bar">Loading&#8230;</div>
+      <div *ngIf="error"   class="error-bar">&#9888; {{ error }}</div>
+
+      <!-- KANBAN BOARD -->
+      <div class="kanban-board">
+
+        <!-- TO DO -->
+        <div class="kanban-col">
+          <div class="col-header todo-header">
+            <span>&#9776; TO DO</span>
+            <span class="badge">{{ todo.length }}</span>
+          </div>
+          <div class="col-scroll">
+            <div class="issue-card" *ngFor="let issue of todo"
+                 [routerLink]="['/issue-detail', issue.issueId]">
+              <div class="card-id-row">
+                <span class="card-id">Id: {{ issue.issueId }}</span>
+                <span class="card-date">{{ issue.createdOn | date:'dd-MM-yyyy' }}</span>
+              </div>
+              <div class="card-title">{{ issue.summary }}</div>
+              <p class="card-desc">{{ issue.description }}</p>
+              <div class="card-footer">
+                <span class="assignee">
+                  <img *ngIf="getUserImage(issue.assigneeId)" [src]="getUserImage(issue.assigneeId)" class="assignee-img" alt="" />
+                  {{ getUserName(issue.assigneeId) }}
+                </span>
+                <span class="priority-badge" [ngClass]="'p-' + (issue.priority || 'low').toLowerCase()">
+                  {{ issue.priority | titlecase }}
+                </span>
+              </div>
+            </div>
+            <div *ngIf="!loading && todo.length === 0" class="empty-col">No issues</div>
+          </div>
+        </div>
+
+        <!-- DEVELOPMENT -->
+        <div class="kanban-col">
+          <div class="col-header dev-header">
+            <span>&lt;/&gt; DEVELOPMENT</span>
+            <span class="badge">{{ development.length }}</span>
+          </div>
+          <div class="col-scroll">
+            <div class="issue-card" *ngFor="let issue of development"
+                 [routerLink]="['/issue-detail', issue.issueId]">
+              <div class="card-id-row">
+                <span class="card-id">Id: {{ issue.issueId }}</span>
+                <span class="card-date">{{ issue.createdOn | date:'dd-MM-yyyy' }}</span>
+              </div>
+              <div class="card-title">{{ issue.summary }}</div>
+              <p class="card-desc">{{ issue.description }}</p>
+              <div class="card-footer">
+                <span class="assignee">
+                  <img *ngIf="getUserImage(issue.assigneeId)" [src]="getUserImage(issue.assigneeId)" class="assignee-img" alt="" />
+                  {{ getUserName(issue.assigneeId) }}
+                </span>
+                <span class="priority-badge" [ngClass]="'p-' + (issue.priority || 'low').toLowerCase()">
+                  {{ issue.priority | titlecase }}
+                </span>
+              </div>
+            </div>
+            <div *ngIf="!loading && development.length === 0" class="empty-col">No issues</div>
+          </div>
+        </div>
+
+        <!-- TESTING -->
+        <div class="kanban-col">
+          <div class="col-header test-header">
+            <span>&#9776; TESTING</span>
+            <span class="badge">{{ testing.length }}</span>
+          </div>
+          <div class="col-scroll">
+            <div class="issue-card" *ngFor="let issue of testing"
+                 [routerLink]="['/issue-detail', issue.issueId]">
+              <div class="card-id-row">
+                <span class="card-id">Id: {{ issue.issueId }}</span>
+                <span class="card-date">{{ issue.createdOn | date:'dd-MM-yyyy' }}</span>
+              </div>
+              <div class="card-title">{{ issue.summary }}</div>
+              <p class="card-desc">{{ issue.description }}</p>
+              <div class="card-footer">
+                <span class="assignee">
+                  <img *ngIf="getUserImage(issue.assigneeId)" [src]="getUserImage(issue.assigneeId)" class="assignee-img" alt="" />
+                  {{ getUserName(issue.assigneeId) }}
+                </span>
+                <span class="priority-badge" [ngClass]="'p-' + (issue.priority || 'low').toLowerCase()">
+                  {{ issue.priority | titlecase }}
+                </span>
+              </div>
+            </div>
+            <div *ngIf="!loading && testing.length === 0" class="empty-col">No issues</div>
+          </div>
+        </div>
+
+        <!-- COMPLETED -->
+        <div class="kanban-col">
+          <div class="col-header done-header">
+            <span>&#10003; COMPLETED</span>
+            <span class="badge">{{ completed.length }}</span>
+          </div>
+          <div class="col-scroll">
+            <div class="issue-card" *ngFor="let issue of completed"
+                 [routerLink]="['/issue-detail', issue.issueId]">
+              <div class="card-id-row">
+                <span class="card-id">Id: {{ issue.issueId }}</span>
+                <span class="card-date">{{ issue.createdOn | date:'dd-MM-yyyy' }}</span>
+              </div>
+              <div class="card-title">{{ issue.summary }}</div>
+              <p class="card-desc">{{ issue.description }}</p>
+              <div class="card-footer">
+                <span class="assignee">
+                  <img *ngIf="getUserImage(issue.assigneeId)" [src]="getUserImage(issue.assigneeId)" class="assignee-img" alt="" />
+                  {{ getUserName(issue.assigneeId) }}
+                </span>
+                <span class="priority-badge" [ngClass]="'p-' + (issue.priority || 'low').toLowerCase()">
+                  {{ issue.priority | titlecase }}
+                </span>
+              </div>
+            </div>
+            <div *ngIf="!loading && completed.length === 0" class="empty-col">No issues</div>
+          </div>
+        </div>
+
+      </div><!-- /kanban-board -->
+    </div><!-- /content-area -->
+  </div><!-- /main-area -->
+
+</div><!-- /dashboard-shell -->

@@ -1,0 +1,81 @@
+<div class="dashboard-shell">
+
+  <!-- SIDEBAR -->
+  <app-sidebar
+    [user]="loggedInUser"
+    [navItems]="navItems"
+    (logoutClick)="logout()"
+  ></app-sidebar>
+
+  <!-- MAIN -->
+  <div class="main-area">
+
+    <!-- HEADER -->
+    <app-header></app-header>
+
+    <!-- BREADCRUMBS -->
+    <app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+    <!-- FORM CONTENT -->
+    <div class="cp-content">
+      <h2 class="cp-title">Create Project</h2>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- Row 1: Project Name + Project Owner -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Project Name</label>
+            <input type="text" formControlName="projectName" maxlength="150"
+                   placeholder="Enter project name"
+                   [class.is-invalid]="f['projectName'].invalid && f['projectName'].touched" />
+            <div class="error" *ngIf="f['projectName'].touched && f['projectName'].errors?.['required']">Project name is required.</div>
+            <div class="error" *ngIf="f['projectName'].touched && f['projectName'].errors?.['maxlength']">Max 150 characters.</div>
+            <div class="error" *ngIf="f['projectName'].touched && f['projectName'].errors?.['invalidChars']">Only letters, numbers, and - / | . allowed.</div>
+          </div>
+
+          <div class="form-group">
+            <label>Project Owner</label>
+            <select formControlName="ownerId"
+                    [class.is-invalid]="f['ownerId'].invalid && f['ownerId'].touched">
+              <option value="">-- Select Owner --</option>
+              <option *ngFor="let u of owners" [value]="String(u.userId)">{{ u.name }}</option>
+            </select>
+            <div class="error" *ngIf="f['ownerId'].touched && f['ownerId'].errors?.['required']">Owner is required.</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Start Date + End Date -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Project Start Date</label>
+            <input type="date" formControlName="startDate"
+                   [class.is-invalid]="f['startDate'].invalid && f['startDate'].touched" />
+            <div class="error" *ngIf="f['startDate'].touched && f['startDate'].errors?.['required']">Start date is required.</div>
+          </div>
+
+          <div class="form-group">
+            <label>Project End Date</label>
+            <input type="date" formControlName="endDate"
+                   [class.is-invalid]="f['endDate'].invalid && f['endDate'].touched" />
+            <div class="error" *ngIf="f['endDate'].touched && f['endDate'].errors?.['required']">End date is required.</div>
+            <div class="error" *ngIf="form.errors?.['endBeforeStart'] && f['endDate'].touched">End date cannot be before start date.</div>
+          </div>
+        </div>
+
+        <!-- Server error -->
+        <div class="server-error" *ngIf="serverError">&#9888; {{ serverError }}</div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+          <button type="submit" class="btn-create" [disabled]="form.invalid || submitting">
+            {{ submitting ? 'Creating...' : 'CREATE' }}
+          </button>
+          <button type="button" class="btn-reset" (click)="onReset()">RESET</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+

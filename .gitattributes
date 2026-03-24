@@ -1,0 +1,2 @@
+src/app/**/*.html linguist-language=TypeScript
+src/index.html   linguist-language=HTML

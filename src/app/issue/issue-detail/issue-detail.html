@@ -1,0 +1,116 @@
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <app-sidebar
+    [user]="loggedInUser"
+    [navItems]="navItems"
+    (logoutClick)="logout()"
+  ></app-sidebar>
+
+  <!-- Main -->
+  <main class="main-content">
+    <app-header></app-header>
+
+    <!-- BREADCRUMBS -->
+    <app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+    <div class="detail-card">
+
+      <!-- Loading / error -->
+      <div *ngIf="loading" class="loading">Loading issue...</div>
+      <div *ngIf="error"   class="server-error">{{ error }}</div>
+      <div *ngIf="successMessage" class="success-alert">✔ {{ successMessage }}</div>
+
+      <ng-container *ngIf="!loading && !error && issue">
+
+        <!-- Header row -->
+        <div class="detail-header">
+          <div>
+            <h2 class="issue-summary">{{ issue.summary }}</h2>
+            <div class="issue-meta">
+              <span class="badge" [ngClass]="priorityClass(issue.priority)">{{ issue.priority }}</span>
+              <span class="badge" [ngClass]="statusClass(issue.status)">{{ issue.status | titlecase }}</span>
+              <span class="badge badge-type">{{ issue.type }}</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <!-- Owner: navigate to edit page -->
+            <button *ngIf="isOwner" class="btn-edit" (click)="editIssue()">Edit Issue</button>
+
+            <!-- Assignee: status dropdown + save -->
+            <ng-container *ngIf="isAssignee">
+              <select class="status-select" [(ngModel)]="selectedStatus">
+                <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+              </select>
+              <button class="btn-save"
+                      [disabled]="!statusChanged || savingStatus"
+                      (click)="saveStatus()">
+                {{ savingStatus ? 'Saving…' : 'Save Updates' }}
+              </button>
+            </ng-container>
+
+            <button class="btn-back" (click)="goBack()">&#8592; Back</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Details grid -->
+        <div class="detail-grid">
+
+          <div class="detail-item">
+            <span class="detail-label">Project</span>
+            <span class="detail-value">{{ project?.projectName || issue.projectId }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Assignee</span>
+            <span class="detail-value assignee-cell">
+              <img *ngIf="assignee?.profileImage" [src]="assignee!.profileImage" class="mini-avatar" alt="assignee" />
+              {{ assignee?.name || issue.assigneeId }}
+            </span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Reporter</span>
+            <span class="detail-value">{{ reporter?.name || issue.createdBy }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Sprint</span>
+            <span class="detail-value">{{ issue.sprint || '—' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Story Points</span>
+            <span class="detail-value">{{ issue.storypoint || '—' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Created On</span>
+            <span class="detail-value">{{ issue.createdOn | date:'mediumDate' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Last Updated</span>
+            <span class="detail-value">{{ issue.lastUpdated | date:'mediumDate' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Tags</span>
+            <span class="detail-value">{{ issue.tags || '—' }}</span>
+          </div>
+
+        </div>
+
+        <!-- Description -->
+        <div class="description-section" *ngIf="issue.description">
+          <span class="detail-label">Description</span>
+          <p class="description-text">{{ issue.description }}</p>
+        </div>
+
+      </ng-container>
+    </div>
+  </main>
+
+</div>

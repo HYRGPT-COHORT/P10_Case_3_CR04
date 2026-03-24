@@ -1,0 +1,75 @@
+<div class="dashboard-shell">
+
+  <app-sidebar [user]="loggedInUser" [navItems]="navItems" (logoutClick)="logout()"></app-sidebar>
+
+  <div class="main-area">
+    <app-header></app-header>
+
+    <!-- BREADCRUMBS -->
+    <app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+    <div class="cp-content">
+      <h2 class="form-heading">Edit Project</h2>
+
+      <div *ngIf="loading" class="loading">Loading project...</div>
+      <div *ngIf="serverError && loading" class="server-error">{{ serverError }}</div>
+
+      <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Project Name <span class="req">*</span></label>
+            <input formControlName="projectName" placeholder="Enter project name" maxlength="150" />
+            <div class="error" *ngIf="f['projectName'].touched && f['projectName'].errors">
+              <span *ngIf="f['projectName'].errors['required']">Project name is required.</span>
+              <span *ngIf="f['projectName'].errors['maxlength']">Max 150 characters.</span>
+              <span *ngIf="f['projectName'].errors['invalidChars']">Only letters, numbers, spaces and - / | . allowed.</span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Project Owner <span class="req">*</span></label>
+            <select formControlName="ownerId">
+              <option value="" disabled>Select owner</option>
+              <option *ngFor="let u of owners" [value]="String(u.userId)">{{ u.name }}</option>
+            </select>
+            <div class="error" *ngIf="f['ownerId'].touched && f['ownerId'].errors?.['required']">
+              Owner is required.
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Start Date <span class="req">*</span></label>
+            <input type="date" formControlName="startDate" />
+            <div class="error" *ngIf="f['startDate'].touched && f['startDate'].errors?.['required']">
+              Start date is required.
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>End Date <span class="req">*</span></label>
+            <input type="date" formControlName="endDate" />
+            <div class="error" *ngIf="f['endDate'].touched && f['endDate'].errors?.['required']">
+              End date is required.
+            </div>
+            <div class="error" *ngIf="form.errors?.['endBeforeStart'] && f['endDate'].touched">
+              End date cannot be before start date.
+            </div>
+          </div>
+        </div>
+
+        <div class="server-error" *ngIf="serverError && !loading">{{ serverError }}</div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || submitting">
+            {{ submitting ? 'Saving...' : 'UPDATE' }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="onReset()">RESET</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

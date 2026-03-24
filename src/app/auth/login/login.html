@@ -1,0 +1,66 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-header">Issue Tracking System</div>
+    <h2 class="auth-title">Login</h2>
+
+    <form #loginForm="ngForm" (ngSubmit)="login()" novalidate>
+
+      <!-- Email -->
+      <div class="form-field">
+        <label>Email address</label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          #emailRef="ngModel"
+          required
+          email
+          placeholder="Enter email" />
+        <div class="error" *ngIf="emailRef.invalid && emailRef.touched">
+          <span *ngIf="emailRef.errors?.['required']">Email is required.</span>
+          <span *ngIf="emailRef.errors?.['email']">Enter a valid email address.</span>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-field">
+        <label>Password</label>
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          #passwordRef="ngModel"
+          required
+          minlength="6"
+          placeholder="Password" />
+        <div class="error" *ngIf="passwordRef.invalid && passwordRef.touched">
+          <span *ngIf="passwordRef.errors?.['required']">Password is required.</span>
+          <span *ngIf="passwordRef.errors?.['minlength']">Minimum 6 characters required.</span>
+        </div>
+      </div>
+
+      <!-- Role -->
+      <div class="form-field">
+        <label>Role</label>
+        <select name="role" [(ngModel)]="role" #roleRef="ngModel" required>
+          <option value="">Select your role</option>
+          <option value="PROJECT_OWNER">Project Owner</option>
+          <option value="ASSIGNEE">Assignee</option>
+        </select>
+        <div class="error" *ngIf="roleRef.invalid && roleRef.touched">
+          Please select a role.
+        </div>
+      </div>
+
+      <div class="server-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+      <button type="submit" class="btn-primary" [disabled]="loginForm.invalid || loading">
+        {{ loading ? 'Logging in...' : 'Login' }}
+      </button>
+
+    </form>
+
+    <p class="auth-link">Don't have an account? <a (click)="goToSignup()">Signup</a></p>
+  </div>
+</div>

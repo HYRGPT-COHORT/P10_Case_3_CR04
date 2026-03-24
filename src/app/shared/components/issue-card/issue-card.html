@@ -1,0 +1,14 @@
+<div class="issue-card" [routerLink]="['/issue-detail', issue.issueId]">
+  <div class="card-top">
+    <span class="card-title">{{ issue.summary }}</span>
+    <span class="priority-badge" [ngClass]="priorityClass()">{{ issue.priority }}</span>
+  </div>
+  <p class="card-desc">{{ issue.description }}</p>
+  <div class="card-meta">
+    <span>📅 {{ issue.createdOn | date:'dd-MM-yyyy' }}</span>
+    <span class="assignee" *ngIf="assigneeName">
+      <img *ngIf="assigneeImage" [src]="assigneeImage" class="assignee-img" alt="assignee" />
+      {{ assigneeName }}
+    </span>
+  </div>
+</div>

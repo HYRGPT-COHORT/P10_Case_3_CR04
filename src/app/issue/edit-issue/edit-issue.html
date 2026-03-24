@@ -1,0 +1,149 @@
+﻿<div class="dashboard-shell">
+
+  <!-- SIDEBAR -->
+  <app-sidebar
+    [user]="loggedInUser"
+    [navItems]="navItems"
+    (logoutClick)="logout()"
+  ></app-sidebar>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="top-title">Issue Tracking System</div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-area">
+
+      <div *ngIf="loading" class="loading-bar">Loading issue&#8230;</div>
+      <div *ngIf="!loading && serverError && !form" class="error-bar">{{ serverError }}</div>
+
+      <ng-container *ngIf="!loading">
+        <h3 class="section-heading">EDIT ISSUE</h3>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form-card">
+
+          <!-- Row 1: Summary | Type -->
+          <div class="form-row">
+            <div class="form-field">
+              <label>Summary <span class="req">*</span></label>
+              <input formControlName="summary" placeholder="Enter summary" maxlength="100" />
+              <div class="error" *ngIf="f['summary'].touched && f['summary'].errors">
+                <span *ngIf="f['summary'].errors['required']">Summary is required.</span>
+                <span *ngIf="f['summary'].errors['minlength']">Min 5 characters.</span>
+                <span *ngIf="f['summary'].errors['maxlength']">Max 100 characters.</span>
+                <span *ngIf="f['summary'].errors['invalidChars']">Only letters, numbers, spaces and - / | . are allowed.</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>Issue Type <span class="req">*</span></label>
+              <select formControlName="type">
+                <option value="" disabled>Select type</option>
+                <option *ngFor="let t of issueTypes" [value]="t">{{ t }}</option>
+              </select>
+              <div class="error" *ngIf="f['type'].touched && f['type'].errors?.['required']">Issue type is required.</div>
+            </div>
+          </div>
+
+          <!-- Row 2: Project | Priority -->
+          <div class="form-row">
+            <div class="form-field">
+              <label>Project <span class="req">*</span></label>
+              <select formControlName="projectId">
+                <option value="" disabled>Select project</option>
+                <option *ngFor="let p of projects" [value]="p.projectId">{{ p.projectName }}</option>
+              </select>
+              <div class="error" *ngIf="f['projectId'].touched && f['projectId'].errors?.['required']">Project is required.</div>
+            </div>
+
+            <div class="form-field">
+              <label>Priority <span class="req">*</span></label>
+              <select formControlName="priority">
+                <option value="" disabled>Select priority</option>
+                <option *ngFor="let pr of priorities" [value]="pr">{{ pr }}</option>
+              </select>
+              <div class="error" *ngIf="f['priority'].touched && f['priority'].errors?.['required']">Priority is required.</div>
+            </div>
+          </div>
+
+          <!-- Row 3: Assignee | Status -->
+          <div class="form-row">
+            <div class="form-field">
+              <label>Assignee <span class="req">*</span></label>
+              <select formControlName="assigneeId">
+                <option value="" disabled>Select assignee</option>
+                <option *ngFor="let u of assignees" [value]="u.userId">{{ u.name }}</option>
+              </select>
+              <div class="error" *ngIf="f['assigneeId'].touched && f['assigneeId'].errors?.['required']">Assignee is required.</div>
+            </div>
+
+            <div class="form-field">
+              <label>Status <span class="req">*</span></label>
+              <select formControlName="status">
+                <option value="" disabled>Select status</option>
+                <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+              </select>
+              <div class="error" *ngIf="f['status'].touched && f['status'].errors?.['required']">Status is required.</div>
+            </div>
+          </div>
+
+          <!-- Row 4: Sprint | Story Point -->
+          <div class="form-row">
+            <div class="form-field">
+              <label>Sprint <span class="req">*</span></label>
+              <input type="number" formControlName="sprint" placeholder="e.g. 1, 2, 3" min="1" />
+              <div class="error" *ngIf="f['sprint'].touched && f['sprint'].errors">
+                <span *ngIf="f['sprint'].errors['required']">Sprint is required.</span>
+                <span *ngIf="f['sprint'].errors['min'] || f['sprint'].errors['pattern']">Must be a positive integer.</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>Story Point <span class="req">*</span></label>
+              <input type="number" formControlName="storypoint" placeholder="Positive integer" min="1" />
+              <div class="error" *ngIf="f['storypoint'].touched && f['storypoint'].errors">
+                <span *ngIf="f['storypoint'].errors['required']">Story point is required.</span>
+                <span *ngIf="f['storypoint'].errors['min'] || f['storypoint'].errors['pattern']">Must be a positive integer.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description (full width) -->
+          <div class="form-field full-width">
+            <label>Description <span class="req">*</span></label>
+            <textarea formControlName="description" placeholder="Enter description" rows="4" maxlength="500"></textarea>
+            <div class="error" *ngIf="f['description'].touched && f['description'].errors">
+              <span *ngIf="f['description'].errors['required']">Description is required.</span>
+              <span *ngIf="f['description'].errors['minlength']">Min 10 characters.</span>
+              <span *ngIf="f['description'].errors['maxlength']">Max 500 characters.</span>
+            </div>
+          </div>
+
+          <!-- Tags (full width, optional) -->
+          <div class="form-field full-width">
+            <label>Tags</label>
+            <input formControlName="tags" placeholder="Enter tags (optional)" maxlength="100" />
+          </div>
+
+          <!-- Server error -->
+          <div class="server-error" *ngIf="serverError">&#9888; {{ serverError }}</div>
+
+          <!-- Buttons -->
+          <div class="btn-row">
+            <button type="submit" class="btn-save" [disabled]="form.invalid || submitting">
+              {{ submitting ? 'Saving...' : 'SAVE CHANGES' }}
+            </button>
+            <button type="button" class="btn-reset" (click)="onReset()">RESET</button>
+          </div>
+
+        </form>
+      </ng-container>
+
+    </div><!-- /content-area -->
+  </div><!-- /main-area -->
+
+</div><!-- /dashboard-shell -->

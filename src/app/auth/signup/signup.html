@@ -1,0 +1,69 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-header">Issue Tracking System</div>
+    <h2 class="auth-title">Signup</h2>
+
+    <form [formGroup]="form" (ngSubmit)="signup()" novalidate>
+
+      <!-- Name -->
+      <div class="form-field">
+        <label>Name <span class="req">*</span></label>
+        <input formControlName="name" placeholder="Enter name" />
+        <div class="error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+          Name is required.
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-field">
+        <label>Email address <span class="req">*</span></label>
+        <input type="email" formControlName="email" placeholder="Enter email" />
+        <div class="error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+          <span *ngIf="form.get('email')?.errors?.['required']">Email is required.</span>
+          <span *ngIf="form.get('email')?.errors?.['email']">Enter a valid email address.</span>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-field">
+        <label>Password <span class="req">*</span></label>
+        <input type="password" formControlName="password" placeholder="Password" />
+        <div class="error" *ngIf="form.get('password')?.invalid && form.get('password')?.touched">
+          <span *ngIf="form.get('password')?.errors?.['required']">Password is required.</span>
+          <span *ngIf="form.get('password')?.errors?.['minlength']">Minimum 6 characters required.</span>
+        </div>
+      </div>
+
+      <!-- Profile Image -->
+      <div class="form-field">
+        <label>Profile</label>
+        <input formControlName="profileImage" placeholder="Provide profile image url (optional)" />
+        <div class="error" *ngIf="form.get('profileImage')?.invalid && form.get('profileImage')?.touched">
+          Must be a valid URL (http/https).
+        </div>
+      </div>
+
+      <!-- Role -->
+      <div class="form-field">
+        <label>Role <span class="req">*</span></label>
+        <select formControlName="role">
+          <option value="">Select your role</option>
+          <option value="PROJECT_OWNER">Project Owner</option>
+          <option value="ASSIGNEE">Assignee</option>
+        </select>
+        <div class="error" *ngIf="form.get('role')?.invalid && form.get('role')?.touched">
+          Please select a role.
+        </div>
+      </div>
+
+      <div class="server-error" *ngIf="serverError">{{ serverError }}</div>
+      <button type="submit" class="btn-primary" [disabled]="form.invalid || submitting">
+        {{ submitting ? 'Creating account...' : 'Signup' }}
+      </button>
+
+    </form>
+
+    <p class="auth-link">Already have an account? <a (click)="goToLogin()">Login</a></p>
+  </div>
+</div>

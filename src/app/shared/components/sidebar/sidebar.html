@@ -1,0 +1,22 @@
+<aside class="sidebar">
+  <div class="sidebar-top"></div>
+  <div class="sidebar-profile">
+    <img [src]="user?.profileImage || user?.profileimage || 'assets/default-avatar.png'" alt="avatar" class="avatar" />
+    <div class="profile-name">{{ user?.name || 'User' }}</div>
+    <div class="profile-email">{{ user?.email || '' }}</div>
+  </div>
+
+  <!-- Stats (projected from parent) -->
+  <ng-content></ng-content>
+
+  <nav class="sidebar-nav">
+    <a
+      *ngFor="let item of navItems"
+      [routerLink]="item.route"
+      class="nav-item"
+      [class.active]="item.active"
+    >{{ item.label }}</a>
+  </nav>
+
+  <button class="logout-btn" (click)="logoutClick.emit()">&#8594; Logout</button>
+</aside>
